@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>...</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #0b0b0b;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: white;
+            width: 0%;
+            transition: 0.4s;
+        }
+
+        .container {
+            max-width: 320px;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.4s ease;
+        }
+
+        .show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        button {
+            margin: 8px;
+            padding: 12px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .primary {
+            background: white;
+            color: black;
+        }
+
+        .secondary {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="progress"></div>
+    <div class="container show" id="app"></div>
+
+    <script>
+        const IG_URL = "https://instagram.com/julianj.80";
+
+        let state = {};
+        let step = 0;
+
+        function updateProgress() {
+            document.getElementById("progress").style.width = (step * 16) + "%";
+        }
+
+        function screen(html) {
+            const app = document.getElementById("app");
+            app.classList.remove("show");
+            setTimeout(() => {
+                app.innerHTML = html;
+                app.classList.add("show");
+                updateProgress();
+            }, 200);
+        }
+
+        function next() {
+            step++;
+        }
+
+        /* START */
+
+        screen(`
+<p>No suelo hacer esto.<br><br>
+Pero tú tampoco pareces de las que responden a cualquier cosa.</p>
+<button class="primary" onclick="start()">Ok</button>
+`);
+
+        function start() {
+            next();
+            screen(`
+  <p>Esto dura menos de 20 segundos.<br><br>
+  Pero solo funciona si eres honesta contigo.</p>
+  <button class="primary" onclick="q1()">Continuar</button>
+  `);
+        }
+
+        /* PREGUNTA 1 */
+
+        function q1() {
+            next();
+            screen(`
+  <p>Cuando alguien te escribe…<br><br>
+  ¿qué te hace perder el interés primero?</p>
+  <button class="secondary" onclick="a1('obvio')">Que sea demasiado obvio</button>
+  <button class="primary" onclick="a1('impresionar')">Que intente impresionar demasiado</button>
+  `);
+        }
+
+        function a1(val) {
+            state.a1 = val;
+            next();
+
+            if (val === 'obvio') {
+                screen(`
+    <p>Entonces necesitas algo más… interesante.</p>
+    <button class="primary" onclick="q2()">Continuar</button>
+    `);
+            } else {
+                screen(`
+    <p>Entonces detectas rápido cuando alguien está forzando.</p>
+    <button class="primary" onclick="q2()">Continuar</button>
+    `);
+            }
+        }
+
+        /* PREGUNTA 2 */
+
+        function q2() {
+            next();
+            screen(`
+  <p>Y siendo honesta…<br><br>
+  ¿te gusta más alguien que…?</p>
+  <button class="secondary" onclick="a2('atencion')">Llama la atención</button>
+  <button class="primary" onclick="a2('diferente')">Se siente diferente</button>
+  `);
+        }
+
+        function a2(val) {
+            state.a2 = val;
+            next();
+
+            if (val === 'diferente') {
+                screen(`
+    <p>Tiene sentido… lo común aburre rápido.</p>
+    <button class="primary" onclick="final()">Continuar</button>
+    `);
+            } else {
+                screen(`
+    <p>Aunque no lo digas… sabes elegir bien.</p>
+    <button class="primary" onclick="final()">Continuar</button>
+    `);
+            }
+        }
+
+        /* FINAL DINÁMICO */
+
+        function final() {
+            next();
+
+            let text = "";
+
+            if (state.a1 === 'obvio' && state.a2 === 'diferente') {
+                text = `
+    <p>Tiene sentido…<br><br>
+    no eres de las que responden a lo típico.<br><br>
+    Si esto fue diferente a lo usual…<br><br>
+    puedes empezar con un “hola”…<br>
+    y vemos si vale la pena.</p>`;
+            }
+
+            if (state.a1 === 'obvio' && state.a2 === 'atencion') {
+                text = `
+    <p>Interesante combinación…<br><br>
+    te gusta lo que llama la atención,<br>
+    pero no lo obvio.<br><br>
+    Si te dio curiosidad…<br><br>
+    ya sabes dónde encontrar algo diferente.</p>`;
+            }
+
+            if (state.a1 === 'impresionar' && state.a2 === 'diferente') {
+                text = `
+    <p>Entonces sabes cuando alguien está forzando…<br><br>
+    y cuando algo simplemente fluye.<br><br>
+    Si esto se sintió diferente…<br><br>
+    puedes decir “hola”…<br>
+    y vemos qué pasa.</p>`;
+            }
+
+            if (state.a1 === 'impresionar' && state.a2 === 'atencion') {
+                text = `
+    <p>Entonces te gusta cuando alguien destaca…<br><br>
+    pero sin forzarlo demasiado.<br><br>
+    No es tan fácil como parece.<br><br>
+    Si te dio curiosidad…<br><br>
+    puedes empezar con un “hola”.</p>`;
+            }
+
+            screen(`
+    ${text}
+    <br>
+    <a href="${IG_URL}" target="_blank">
+      <button class="primary">Instagram</button>
+    </a>
+  `);
+        }
+    </script>
+
+</body>
+
+</html>
